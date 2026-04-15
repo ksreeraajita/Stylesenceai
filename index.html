@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleSense.ai - AI Personal Fashion Stylist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Landing page specific light background */
+        #landingPage {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0, #f1f5f9);
+        }
+        
+        #landingPage .gradient-bg {
+            background: linear-gradient(135deg, rgba(248, 250, 252, 0.9), rgba(226, 232, 240, 0.9), rgba(241, 245, 249, 0.9));
+        }
+        
+        .masculine-theme {
+            --primary: #0f172a;
+            --secondary: #1e293b;
+            --accent: #3b82f6;
+            --text: #f8fafc;
+            --bg: #0f172a;
+            --gradient-1: #0f172a;
+            --gradient-2: #1e293b;
+            --gradient-3: #1e3a8a;
+            --gradient-4: #1f293b;
+            --gradient-5: #1e3a8a;
+        }
+        
+        .feminine-theme {
+            --primary: #ff6b9d;
+            --secondary: #fce4ec;
+            --accent: #f472b6;
+            --text: #000000;
+            --bg: #fdf2f8;
+            --gradient-1: #ff6b9d;
+            --gradient-2: #f472b6;
+            --gradient-3: #fbbf24;
+            --gradient-4: #f9a8d4;
+            --gradient-5: #fecaca;
+        }
+        
+        /* Female theme: All text should be black */
+        .feminine-theme,
+        .feminine-theme * {
+            color: #000000 !important;
+        }
+        
+        /* Male theme: Only age input text should be black */
+        .masculine-theme input[type="number"]#userAge {
+            color: #000000 !important;
+        }
+        
+        .masculine-theme input[type="number"]#userAge::placeholder {
+            color: #000000 !important;
+        }
+        
+        /* Ghibli-style animations */
+        @keyframes animate-pulse {
+            0%, 100% { 
+                transform: scale(1); 
+                opacity: 0.6; 
+            }
+            50% { 
+                transform: scale(1.1); 
+                opacity: 0.8; 
+            }
+        }
+        
+        .animate-pulse {
+            animation: animate-pulse 3s ease-in-out infinite;
+        }
+        
+        .neutral-theme {
+            --primary: #6366f1;
+            --secondary: #4f46e5;
+            --accent: #818cf8;
+            --text: #1f2937;
+            --bg: #f8fafc;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            transition: all 0.5s ease;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .card {
+            background: var(--secondary);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .progress-step {
+            transition: all 0.3s ease;
+        }
+        
+        .progress-step.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .progress-step.completed {
+            background: #10b981;
+            color: white;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--accent);
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        .style-option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .style-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .style-option.selected {
+            border: 2px solid var(--accent);
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .outfit-card {
+            transition: all 0.3s ease;
+        }
+        
+        .outfit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .shopping-link {
+            transition: all 0.3s ease;
+        }
+        
+        .shopping-link:hover {
+            transform: translateX(5px);
+            color: var(--accent);
+        }
+        
+        .budget-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--secondary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .budget-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--accent);
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Animated Shapes */
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .shape-1 {
+            width: 120px;
+            height: 120px;
+            top: 10%;
+            left: 10%;
+            animation: float1 20s infinite ease-in-out;
+        }
+        
+        .shape-2 {
+            width: 80px;
+            height: 80px;
+            top: 70%;
+            left: 80%;
+            animation: float2 15s infinite ease-in-out;
+        }
+        
+        .shape-3 {
+            width: 150px;
+            height: 150px;
+            top: 60%;
+            left: 20%;
+            animation: float3 25s infinite ease-in-out;
+        }
+        
+        .shape-4 {
+            width: 60px;
+            height: 60px;
+            top: 30%;
+            left: 70%;
+            animation: float4 18s infinite ease-in-out;
+        }
+        
+        .shape-5 {
+            width: 100px;
+            height: 100px;
+            top: 80%;
+            left: 50%;
+            animation: float5 22s infinite ease-in-out;
+        }
+        
+        @keyframes float1 {
+            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+        
+        @keyframes float2 {
+            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+            50% { transform: translate(-40px, 40px) rotate(180deg); }
+        }
+        
+        @keyframes float3 {
+            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+            25% { transform: translate(20px, -40px) rotate(90deg); }
+            75% { transform: translate(-30px, 30px) rotate(270deg); }
+        }
+        
+        @keyframes float4 {
+            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+            40% { transform: translate(25px, 25px) rotate(144deg); }
+            80% { transform: translate(-15px, -20px) rotate(288deg); }
+        }
+        
+        @keyframes float5 {
+            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+            30% { transform: translate(-35px, 25px) rotate(108deg); }
+            60% { transform: translate(40px, -30px) rotate(216deg); }
+            90% { transform: translate(-20px, 15px) rotate(324deg); }
+        }
+        
+        /* Fashion Quotes Styling */
+        .fashion-quote {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .fashion-quote:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        /* Enhanced Button Styling */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: var(--text);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-color: rgba(255,255,255,0.4);
+        }
+        
+        /* Enhanced Card Styling */
+        .card {
+            background: var(--secondary);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        /* Typography Enhancements */
+        .font-black {
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #ff6b9d, #f472b6, #831843, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        /* Genz Aesthetic Enhancements */
+        .genz-text {
+            color: #ff6b9d;
+            font-weight: 700;
+            text-shadow: 
+                0 0 10px rgba(255,107,107,0.8),
+                0 0 20px rgba(255,107,107,0.6),
+                0 0 30px rgba(255,107,107,0.4);
+        }
+        
+        .genz-border {
+            border: 3px solid #ff6b9d;
+            box-shadow: 
+                0 0 15px rgba(255,107,107,0.3),
+                0 0 25px rgba(255,107,107,0.2),
+                0 0 35px rgba(255,107,107,0.1);
+        }
+        
+        .genz-glow {
+            box-shadow: 
+                0 0 20px rgba(255,107,107,0.4),
+                0 0 40px rgba(255,107,107,0.3),
+                0 0 60px rgba(255,107,107,0.2),
+                0 0 80px rgba(255,107,107,0.1);
+        }
+        
+        .neon-text {
+            color: #fff;
+            font-weight: 800;
+            text-shadow: 
+                0 0 10px #ff6b9d,
+                0 0 20px #f472b6,
+                0 0 30px #831843,
+                0 0 40px #ff6b9d;
+        }
+        
+        .vibrant-text {
+            color: #ff6b9d;
+            font-weight: 600;
+            text-shadow: 0 0 8px rgba(255,107,107,0.6);
+        }
+        
+        /* Masculine Genz Aesthetic */
+        .masculine-genz-text {
+            color: #f8fafc;
+            font-weight: 700;
+            text-shadow: 
+                0 0 10px #0f172a,
+                0 0 20px #0f172a,
+                0 0 30px #0f172a,
+                0 0 40px #0f172a,
+                0 0 50px #0f172a,
+                0 0 60px #0f172a,
+                0 0 80px #0f172a,
+                0 0 100px #0f172a;
+        }
+        
+        .masculine-genz-border {
+            border: 2px solid #0f172a;
+            box-shadow: 
+                0 0 15px rgba(15,23,42,0.5),
+                0 0 25px rgba(15,23,42,0.5),
+                0 0 35px rgba(15,23,42,0.5),
+                0 0 45px rgba(15,23,42,0.5),
+                0 0 55px rgba(15,23,42,0.5);
+        }
+        
+        .masculine-genz-glow {
+            box-shadow: 
+                0 0 20px rgba(15,23,42,0.3),
+                0 0 40px rgba(15,23,42,0.3),
+                0 0 60px rgba(15,23,42,0.3),
+                0 0 80px rgba(15,23,42,0.3),
+                0 0 100px rgba(15,23,42,0.3);
+        }
+        
+        .masculine-genz-low {
+            box-shadow: 
+                0 0 10px rgba(15,23,42,0.2),
+                0 0 20px rgba(15,23,42,0.2),
+                0 0 30px rgba(15,23,42,0.2),
+                0 0 40px rgba(15,23,42,0.2),
+                0 0 50px rgba(15,23,42,0.2),
+                0 0 60px rgba(15,23,42,0.2),
+                0 0 70px rgba(15,23,42,0.2),
+                0 0 80px rgba(15,23,42,0.2),
+                0 0 90px rgba(15,23,42,0.2),
+                0 0 100px rgba(15,23,42,0.2);
+        }
+    </style>
+</head>
+<body class="neutral-theme min-h-screen">
+    <!-- Progress Indicator -->
+    <div id="progressBar" class="fixed top-0 left-0 right-0 h-1 bg-gray-200 z-50 hidden">
+        <div id="progressFill" class="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-500" style="width: 0%"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navigation" class="fixed top-0 left-0 right-0 z-40 card px-6 py-4 hidden">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">StyleSense.ai</h1>
+            <div id="userNavInfo" class="flex items-center space-x-4">
+                <span id="userNameDisplay" class="text-sm"></span>
+                <button onclick="resetApp()" class="text-sm hover:text-red-500 transition">Reset</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Landing Page -->
+    <div id="landingPage" class="min-h-screen flex items-center justify-center relative overflow-hidden">
+        <!-- Animated Background -->
+        <div class="absolute inset-0 z-0">
+            <div class="absolute top-0 left-0 w-full h-full gradient-bg"></div>
+            <div class="floating-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
+                <div class="shape shape-4"></div>
+                <div class="shape shape-5"></div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="relative z-10 text-center text-black px-4 max-w-4xl mx-auto">
+            <div class="floating mb-8">
+                <div class="inline-block p-6 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
+                    <i class="fas fa-tshirt text-6xl mb-2 bg-gradient-to-r from-yellow-400 to-pink-400 bg-clip-text text-transparent"></i>
+                </div>
+            </div>
+            
+            <h1 class="text-6xl md:text-7xl font-black mb-6 bg-gradient-to-r from-black via-gray-800 to-gray-900 bg-clip-text text-transparent leading-tight">
+                StyleSense.ai
+            </h1>
+            
+            <div class="mb-8 space-y-4">
+                <p class="text-2xl md:text-3xl font-light text-black/95">
+                    Your AI Personal Fashion Stylist
+                </p>
+                <p class="text-lg md:text-xl text-black/85 max-w-2xl mx-auto leading-relaxed">
+                    Where artificial intelligence meets authentic style
+                </p>
+            </div>
+            
+            <div class="relative inline-block">
+                <div class="absolute inset-0 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full blur-xl opacity-75"></div>
+                <button onclick="showSignIn()" class="relative btn-primary px-10 py-5 rounded-full text-xl font-bold text-white border-2 border-white/30 hover:scale-105 transform transition-all duration-300 shadow-2xl hover:shadow-pink-500/50">
+                    <i class="fas fa-sparkles mr-3"></i> 
+                    Begin Your Style Journey
+                </button>
+            </div>
+            
+            <!-- Trust Indicators -->
+            <div class="mt-12 flex justify-center space-x-8 text-black/80">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-check-circle text-green-400"></i>
+                    <span class="text-sm">AI-Powered</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-check-circle text-green-400"></i>
+                    <span class="text-sm">Personalized</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-check-circle text-green-400"></i>
+                    <span class="text-sm">Trend-Forward</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign In Page -->
+    <div id="signInPage" class="min-h-screen flex items-center justify-center hidden relative">
+        <!-- Background Elements -->
+        <div class="absolute inset-0 z-0">
+            <div class="absolute top-0 left-0 w-full h-full gradient-bg"></div>
+            <div class="floating-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
+            </div>
+        </div>
+        
+        <div class="relative z-10 max-w-md w-full mx-4">
+            <div class="card rounded-3xl p-10 fade-in border-2 border-white/20">
+                <div class="text-center mb-8">
+                    <div class="inline-block p-4 rounded-full bg-white/10 backdrop-blur-md mb-4">
+                        <i class="fas fa-user-circle text-5xl bg-gradient-to-r from-yellow-400 to-pink-400 bg-clip-text text-transparent"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-2 bg-gradient-to-r from-white to-pink-100 bg-clip-text text-transparent">
+                        Welcome to StyleSense.ai
+                    </h2>
+                    <p class="text-lg text-white/85 mb-4">
+                        Where your fashion journey begins
+                    </p>
+                    <div class="fashion-quote mb-6">
+                        <p class="text-sm italic text-white/80">
+                            "Dress like you're already famous."
+                        </p>
+                        <p class="text-xs text-white/60">— K.Sreeraajita</p>
+                    </div>
+                </div>
+                
+                <form id="signInForm" onsubmit="handleSignIn(event)" class="space-y-6">
+                    <div class="relative">
+                        <label class="block text-sm font-medium mb-2 text-white/90">
+                            <i class="fas fa-phone mr-2"></i>Phone Number
+                        </label>
+                        <input type="tel" id="phoneNumber" required 
+                               class="w-full px-4 py-4 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/40 transition-all"
+                               placeholder="+91 98765 43210">
+                    </div>
+                    
+                    <div class="relative">
+                        <label class="block text-sm font-medium mb-2 text-white/90">
+                            <i class="fas fa-signature mr-2"></i>Your Name
+                        </label>
+                        <input type="text" id="userName" required 
+                               class="w-full px-4 py-4 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/40 transition-all"
+                               placeholder="Enter your beautiful name">
+                    </div>
+                    
+                    <div class="relative">
+                        <label class="block text-sm font-medium mb-2 text-white/90">
+                            <i class="fas fa-key mr-2"></i>Enter captcha (123456)
+                        </label>
+                        <input type="text" id="otp" required pattern="123456" 
+                               class="w-full px-4 py-4 rounded-xl border border-white/20 bg-white/10 backdrop-blur-md text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/40 transition-all"
+                               placeholder="123456">
+                    </div>
+                    
+                    <button type="submit" class="w-full btn-primary py-4 rounded-xl text-lg font-bold text-white border-2 border-white/30 hover:scale-105 transform transition-all duration-300 shadow-xl hover:shadow-pink-500/50 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+                        <span class="relative z-10">
+                            <i class="fas fa-arrow-right mr-2"></i> 
+                            Begin Your Style Transformation
+                        </span>
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-white/70">
+                        <i class="fas fa-shield-alt mr-2"></i>
+                        Your style data is secure and private
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gender Selection -->
+    <div id="genderPage" class="min-h-screen flex items-center justify-center hidden">
+        <div class="max-w-2xl w-full mx-4 card rounded-2xl p-8 fade-in">
+            <div class="text-center mb-8">
+                <i class="fas fa-venus-mars text-4xl mb-4" style="color: var(--accent)"></i>
+                <h2 class="text-3xl font-bold mb-2 genz-text">Select Your Gender</h2>
+                <p class="opacity-80">This helps us personalize your style recommendations</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div onclick="selectGender('male')" class="style-option card rounded-xl p-8 text-center cursor-pointer">
+                    <i class="fas fa-mars text-5xl mb-4" style="color: #3b82f6"></i>
+                    <h3 class="text-xl font-semibold mb-2 genz-text">Male</h3>
+                    <p class="opacity-80">Masculine styles and fits</p>
+                </div>
+                
+                <div onclick="selectGender('female')" class="style-option card rounded-xl p-8 text-center cursor-pointer">
+                    <i class="fas fa-venus text-5xl mb-4" style="color: #ec4899"></i>
+                    <h3 class="text-xl font-semibold mb-2">Female</h3>
+                    <p class="opacity-80">Feminine styles and fits</p>
+                </div>
+            </div>
+            
+            <div id="continueToPersonalDetails" class="hidden mt-8">
+                <button onclick="showImageUpload()" class="w-full btn-primary py-4 rounded-xl text-lg font-bold text-white border-2 border-white/30 hover:scale-105 transform transition-all duration-300 shadow-xl hover:shadow-pink-500/50 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+                    <span class="relative z-10">
+                        <i class="fas fa-arrow-right mr-2"></i> 
+                        Continue to Style Analysis
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Analysis -->
+    <div id="imagePage" class="min-h-screen flex items-center justify-center hidden">
+        <div class="max-w-2xl w-full mx-4 card rounded-2xl p-8 fade-in">
+            <div class="text-center mb-8">
+                <i class="fas fa-camera text-4xl mb-4" style="color: var(--accent)"></i>
+                <h2 class="text-3xl font-bold mb-2">Upload Your Photo</h2>
+                <p class="opacity-80">Face and upper body preferred for accurate analysis</p>
+            </div>
+            
+            <div class="upload-area rounded-xl p-8 text-center mb-6" onclick="document.getElementById('imageUpload').click()">
+                <i class="fas fa-cloud-upload-alt text-4xl mb-4"></i>
+                <p class="text-lg font-medium mb-2">Click to upload or drag and drop</p>
+                <p class="opacity-80">PNG, JPG up to 10MB</p>
+                <input type="file" id="imageUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+            </div>
+            
+            <div id="imagePreview" class="hidden mb-6">
+                <img id="uploadedImage" class="w-full rounded-lg mb-4">
+                <button onclick="analyzeImage()" class="w-full btn-primary py-3 rounded-lg font-semibold">
+                    <i class="fas fa-magic mr-2"></i> Analyze My Style
+                </button>
+            </div>
+            
+            <div id="analysisResults" class="hidden">
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="card rounded-lg p-4">
+                        <h4 class="font-semibold mb-2">Skin Tone</h4>
+                        <p id="skinToneResult" class="opacity-80"></p>
+                    </div>
+                    <div class="card rounded-lg p-4">
+                        <h4 class="font-semibold mb-2">Body Type</h4>
+                        <p id="bodyTypeResult" class="opacity-80"></p>
+                    </div>
+                </div>
+                <button onclick="showStylePreferences()" class="w-full btn-primary py-3 rounded-lg font-semibold">
+                    <i class="fas fa-arrow-right mr-2"></i> Continue to Style Preferences
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Style Preferences -->
+    <div id="stylePage" class="min-h-screen flex items-center justify-center hidden">
+        <div class="max-w-2xl w-full mx-4 card rounded-2xl p-8 fade-in">
+            <div class="text-center mb-8">
+                <i class="fas fa-palette text-4xl mb-4" style="color: var(--accent)"></i>
+                <h2 class="text-3xl font-bold mb-2">Your Personal Style</h2>
+                <p class="opacity-80">Tell us about your fashion preferences</p>
+            </div>
+            
+            <form id="styleForm" onsubmit="handleStylePreferences(event)">
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">Age</label>
+                    <input type="number" id="userAge" required min="13" max="100"
+                           class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                           placeholder="Enter your age">
+                </div>
+                
+                <div class="mb-8">
+                    <label class="block text-sm font-medium mb-4">Style Preferences (Select multiple)</label>
+                    <div class="grid md:grid-cols-2 gap-3">
+                        <label class="style-option card rounded-lg p-4 cursor-pointer">
+                            <input type="checkbox" value="Modern Minimalist" class="style-checkbox hidden">
+                            <div class="text-center">
+                                <i class="fas fa-minus text-2xl mb-2"></i>
+                                <p class="font-medium">Modern Minimalist</p>
+                            </div>
+                        </label>
+                        
+                        <label class="style-option card rounded-lg p-4 cursor-pointer">
+                            <input type="checkbox" value="Streetwear" class="style-checkbox hidden">
+                            <div class="text-center">
+                                <i class="fas fa-street-view text-2xl mb-2"></i>
+                                <p class="font-medium">Streetwear</p>
+                            </div>
+                        </label>
+                        
+                        <label class="style-option card rounded-lg p-4 cursor-pointer">
+                            <input type="checkbox" value="Old School" class="style-checkbox hidden">
+                            <div class="text-center">
+                                <i class="fas fa-retro text-2xl mb-2"></i>
+                                <p class="font-medium">Old School</p>
+                            </div>
+                        </label>
+                        
+                        <label class="style-option card rounded-lg p-4 cursor-pointer">
+                            <input type="checkbox" value="Traditional" class="style-checkbox hidden">
+                            <div class="text-center">
+                                <i class="fas fa-crown text-2xl mb-2"></i>
+                                <p class="font-medium">Traditional</p>
+                            </div>
+                        </label>
+                        
+                        <label class="style-option card rounded-lg p-4 cursor-pointer">
+                            <input type="checkbox" value="Artsy" class="style-checkbox hidden">
+                            <div class="text-center">
+                                <i class="fas fa-paint-brush text-2xl mb-2"></i>
+                                <p class="font-medium">Artsy</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full btn-primary py-3 rounded-lg font-semibold">
+                    <i class="fas fa-check mr-2"></i> Complete Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Dashboard -->
+    <div id="dashboardPage" class="min-h-screen hidden" style="padding-top: 80px;">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Left Panel - User Profile -->
+                <div class="card rounded-3xl p-8 slide-in border-2 border-white/10">
+                    <h3 class="text-2xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent genz-text">
+                        <i class="fas fa-user-circle mr-3"></i>
+                        Your Style Profile
+                    </h3>
+                    <div id="profileSummary" class="space-y-4">
+                        <!-- Profile details will be inserted here -->
+                    </div>
+                    
+                    <div class="mt-6 fashion-quote">
+                        <p class="text-sm italic text-white/80">
+                            "Fashion is the armor to survive the reality of everyday life."
+                        </p>
+                        <p class="text-xs text-white/60 mt-1">— Bill Cunningham</p>
+                    </div>
+                </div>
+                
+                <!-- Center Panel - Main CTA -->
+                <div class="card rounded-3xl p-8 flex flex-col justify-center items-center text-center fade-in border-2 border-white/10 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-purple-500/10 to-pink-500/10"></div>
+                    <div class="relative z-10">
+                        <div class="inline-block p-6 rounded-full bg-white/10 backdrop-blur-md mb-6">
+                            <i class="fas fa-magic text-6xl bg-gradient-to-r from-yellow-400 to-pink-400 bg-clip-text text-transparent"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold mb-4 bg-gradient-to-r from-white to-pink-100 bg-clip-text text-transparent">
+                            Ready for Your Next Event?
+                        </h3>
+                        <p class="text-lg text-white/85 mb-8 leading-relaxed">
+                            Get personalized outfit recommendations that speak your unique style language
+                        </p>
+                        
+                        <div class="fashion-quote mb-8">
+                            <p class="text-sm italic text-white/75">
+                                "Style is a way to say who you are without having to speak."
+                            </p>
+                            <p class="text-xs text-white/55">— Rachel Zoe</p>
+                        </div>
+                        
+                        <button onclick="showEventSelection()" class="relative btn-primary px-10 py-5 rounded-full text-xl font-bold text-white border-2 border-white/30 hover:scale-105 transform transition-all duration-300 shadow-2xl hover:shadow-pink-500/50 overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+                            <span class="relative z-10">
+                                <i class="fas fa-sparkles mr-3"></i>
+                                Style Yourself for Next Event
+                            </span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Right Panel - Visual Elements & Stats -->
+                <div class="card rounded-3xl p-8 slide-in border-2 border-white/10">
+                    <h3 class="text-2xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                        <i class="fas fa-chart-line mr-3"></i>
+                        Your Style Journey
+                    </h3>
+                    
+                    <div class="mb-6">
+                        <!-- Ghibli-style Character Illustration -->
+                        <div id="ghibliIllustration" class="relative w-full h-64 rounded-2xl overflow-hidden bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/20">
+                            <!-- Female Character -->
+                            <div id="femaleCharacter" class="hidden absolute inset-0 flex items-center justify-center">
+                                <div class="relative">
+                                    <!-- Character silhouette with soft pastel aesthetic -->
+                                    <div class="w-32 h-40 relative">
+                                        <!-- Hair and head -->
+                                        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-24 h-16 bg-gradient-to-b from-pink-200 to-purple-200 rounded-full opacity-90"></div>
+                                        <!-- Face -->
+                                        <div class="absolute top-12 left-1/2 transform -translate-x-1/2 w-20 h-20 bg-gradient-to-b from-pink-100 to-peach-100 rounded-full"></div>
+                                        <!-- Eyes -->
+                                        <div class="absolute top-16 left-1/2 transform -translate-x-1/2 flex gap-2">
+                                            <div class="w-2 h-2 bg-purple-600 rounded-full"></div>
+                                            <div class="w-2 h-2 bg-purple-600 rounded-full"></div>
+                                        </div>
+                                        <!-- Smile -->
+                                        <div class="absolute top-20 left-1/2 transform -translate-x-1/2 w-8 h-1 bg-pink-300 rounded-full"></div>
+                                        <!-- Body with elegant pose -->
+                                        <div class="absolute top-32 left-1/2 transform -translate-x-1/2 w-16 h-8 bg-gradient-to-b from-purple-300 to-pink-300 rounded-t-lg opacity-80"></div>
+                                        <!-- Fashion accessories -->
+                                        <div class="absolute top-28 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-yellow-200 rounded-full opacity-70"></div>
+                                    </div>
+                                    <!-- Soft floating elements -->
+                                    <div class="absolute top-4 left-4 w-3 h-3 bg-pink-200 rounded-full opacity-60 animate-pulse"></div>
+                                    <div class="absolute top-8 right-6 w-2 h-2 bg-purple-200 rounded-full opacity-50 animate-pulse"></div>
+                                    <div class="absolute bottom-4 right-4 w-4 h-4 bg-yellow-100 rounded-full opacity-40"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Male Character -->
+                            <div id="maleCharacter" class="hidden absolute inset-0 flex items-center justify-center">
+                                <div class="relative">
+                                    <!-- Character silhouette with cool, confident aesthetic -->
+                                    <div class="w-32 h-40 relative">
+                                        <!-- Hair and head -->
+                                        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-24 h-16 bg-gradient-to-b from-blue-400 to-blue-600 rounded-full opacity-90"></div>
+                                        <!-- Face -->
+                                        <div class="absolute top-12 left-1/2 transform -translate-x-1/2 w-20 h-20 bg-gradient-to-b from-blue-100 to-slate-100 rounded-full"></div>
+                                        <!-- Eyes with confident gaze -->
+                                        <div class="absolute top-16 left-1/2 transform -translate-x-1/2 flex gap-3">
+                                            <div class="w-2 h-2 bg-blue-800 rounded-full"></div>
+                                            <div class="w-2 h-2 bg-blue-800 rounded-full"></div>
+                                        </div>
+                                        <!-- Confident smile -->
+                                        <div class="absolute top-20 left-1/2 transform -translate-x-1/2 w-10 h-1 bg-blue-300 rounded-full"></div>
+                                        <!-- Body with cool posture -->
+                                        <div class="absolute top-32 left-1/2 transform -translate-x-1/2 w-16 h-8 bg-gradient-to-b from-slate-600 to-blue-700 rounded-t-lg opacity-80"></div>
+                                        <!-- Fashion accessories -->
+                                        <div class="absolute top-28 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-slate-400 rounded-full opacity-70"></div>
+                                    </div>
+                                    <!-- Cool floating elements -->
+                                    <div class="absolute top-4 left-4 w-3 h-3 bg-blue-200 rounded-full opacity-60 animate-pulse"></div>
+                                    <div class="absolute top-8 right-6 w-2 h-2 bg-slate-300 rounded-full opacity-50 animate-pulse"></div>
+                                    <div class="absolute bottom-4 right-4 w-4 h-4 bg-indigo-100 rounded-full opacity-40"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+                            <span class="text-sm font-medium text-white/90">Profile Complete</span>
+                            <i class="fas fa-check-circle text-green-400 text-lg"></i>
+                        </div>
+                        
+                        <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+                            <span class="text-sm font-medium text-white/90">AI Ready</span>
+                            <i class="fas fa-brain text-purple-400 text-lg"></i>
+                        </div>
+                        
+                        <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+                            <span class="text-sm font-medium text-white/90">Style Score</span>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 fashion-quote">
+                        <p class="text-sm italic text-white/80">
+                            "The joy of dressing is an art."
+                        </p>
+                        <p class="text-xs text-white/60 mt-1">— John Galliano</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Selection -->
+    <div id="eventPage" class="min-h-screen flex items-center justify-center hidden">
+        <div class="max-w-2xl w-full mx-4 card rounded-2xl p-8 fade-in">
+            <div class="text-center mb-8">
+                <i class="fas fa-calendar-alt text-4xl mb-4" style="color: var(--accent)"></i>
+                <h2 class="text-3xl font-bold mb-2">What's the Occasion?</h2>
+                <p class="opacity-80">Choose your event to get perfect outfit recommendations</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-4 mb-6">
+                <div onclick="selectEvent('Party')" class="style-option card rounded-lg p-4 cursor-pointer text-center">
+                    <i class="fas fa-glass-cheers text-2xl mb-2"></i>
+                    <p class="font-medium">Party</p>
+                </div>
+                
+                <div onclick="selectEvent('College Fest')" class="style-option card rounded-lg p-4 cursor-pointer text-center">
+                    <i class="fas fa-graduation-cap text-2xl mb-2"></i>
+                    <p class="font-medium">College Fest</p>
+                </div>
+                
+                <div onclick="selectEvent('Friends Meetup')" class="style-option card rounded-lg p-4 cursor-pointer text-center">
+                    <i class="fas fa-users text-2xl mb-2"></i>
+                    <p class="font-medium">Friends Meetup</p>
+                </div>
+                
+                <div onclick="selectEvent('Family Gathering')" class="style-option card rounded-lg p-4 cursor-pointer text-center">
+                    <i class="fas fa-home text-2xl mb-2"></i>
+                    <p class="font-medium">Family Gathering</p>
+                </div>
+                
+                <div onclick="selectEvent('Festival')" class="style-option card rounded-lg p-4 cursor-pointer text-center">
+                    <i class="fas fa-drum text-2xl mb-2"></i>
+                    <p class="font-medium">Festival</p>
+                </div>
+                
+                <div onclick="selectEvent('Date')" class="style-option card rounded-lg p-4 cursor-pointer text-center">
+                    <i class="fas fa-heart text-2xl mb-2"></i>
+                    <p class="font-medium">Date</p>
+                </div>
+                
+                <div onclick="selectEvent('Casual Day')" class="style-option card rounded-lg p-4 cursor-pointer text-center">
+                    <i class="fas fa-coffee text-2xl mb-2"></i>
+                    <p class="font-medium">Casual Day</p>
+                </div>
+                
+                <div onclick="selectEvent('Professional Meeting')" class="style-option card rounded-lg p-4 cursor-pointer text-center">
+                    <i class="fas fa-briefcase text-2xl mb-2"></i>
+                    <p class="font-medium">Professional Meeting</p>
+                </div>
+                
+                <div onclick="selectEvent('Trip')" class="style-option card rounded-lg p-4 cursor-pointer text-center">
+                    <i class="fas fa-plane text-2xl mb-2"></i>
+                    <p class="font-medium">Trip</p>
+                </div>
+            </div>
+            
+            <button id="continueToBudget" onclick="showBudgetSelection()" class="w-full btn-primary py-3 rounded-lg font-semibold hidden">
+                <i class="fas fa-arrow-right mr-2"></i> Continue to Budget
+            </button>
+        </div>
+    </div>
+
+    <!-- Budget Selection -->
+    <div id="budgetPage" class="min-h-screen flex items-center justify-center hidden">
+        <div class="max-w-2xl w-full mx-4 card rounded-2xl p-8 fade-in">
+            <div class="text-center mb-8">
+                <i class="fas fa-rupee-sign text-4xl mb-4" style="color: var(--accent)"></i>
+                <h2 class="text-3xl font-bold mb-2">What's Your Budget?</h2>
+                <p class="opacity-80">Select your budget range for the outfit</p>
+            </div>
+            
+            <div class="space-y-4 mb-6">
+                <div onclick="selectBudget('below-1000')" class="style-option card rounded-lg p-6 cursor-pointer">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold text-lg">Budget Friendly</h4>
+                            <p class="opacity-80">Under ₹1000</p>
+                        </div>
+                        <i class="fas fa-tag text-2xl opacity-60"></i>
+                    </div>
+                </div>
+                <div onclick="selectBudget('1000-3000')" class="style-option card rounded-lg p-6 cursor-pointer">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold text-lg">Mid Range</h4>
+                            <p class="opacity-80">₹1000 – ₹3000</p>
+                        </div>
+                        <i class="fas fa-wallet text-2xl opacity-60"></i>
+                    </div>
+                </div>
+                <div onclick="selectBudget('3000+')" class="style-option card rounded-lg p-6 cursor-pointer">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold text-lg">Premium</h4>
+                            <p class="opacity-80">Above ₹3000</p>
+                        </div>
+                        <i class="fas fa-crown text-2xl opacity-60"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="generateOutfit" onclick="generateOutfitRecommendations()" class="w-full btn-primary py-3 rounded-lg font-semibold hidden">
+                <i class="fas fa-magic mr-2"></i> Generate My Outfit
+            </button>
+        </div>
+    </div>
+
+    <!-- Outfit Recommendations -->
+    <div id="outfitPage" class="min-h-screen hidden" style="padding-top: 80px;">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="text-center mb-10">
+                <div class="inline-block p-6 rounded-full bg-white/10 backdrop-blur-md mb-6">
+                    <i class="fas fa-sparkles text-5xl bg-gradient-to-r from-yellow-400 to-pink-400 bg-clip-text text-transparent"></i>
+                </div>
+                <h2 class="text-4xl font-bold mb-4 bg-gradient-to-r from-white to-pink-100 bg-clip-text text-transparent genz-text">
+                    Your Perfect Outfit Awaits
+                </h2>
+                <p class="text-xl text-white/85 mb-6">
+                    Curated with AI precision, styled with your essence
+                </p>
+                <div class="fashion-quote mb-8">
+                    <p class="text-lg italic text-white/80">
+                        "Fashion is not something that exists in dresses only. Fashion is in the sky, in the street, fashion has to do with ideas, the way we live, what is happening."
+                    </p>
+                    <p class="text-sm text-white/65">— Coco Chanel</p>
+                </div>
+            </div>
+            
+            <div id="outfitRecommendations" class="grid lg:grid-cols-2 gap-8">
+                <!-- Outfit recommendations will be inserted here -->
+            </div>
+            
+            <div class="text-center mt-8">
+                <button onclick="showAccessoriesOptions()" class="btn-primary px-8 py-3 rounded-full font-semibold">
+                    <i class="fas fa-plus mr-2"></i> Add Accessories & Footwear
+                </button>
+                <button onclick="backToDashboard()" class="ml-4 px-8 py-3 rounded-full font-semibold border border-gray-300 hover:bg-gray-100 transition">
+                    <i class="fas fa-home mr-2"></i> Back to Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accessories & Footwear -->
+    <div id="accessoriesPage" class="min-h-screen hidden" style="padding-top: 80px;">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="text-center mb-10">
+                <div class="inline-block p-6 rounded-full bg-white/10 backdrop-blur-md mb-6">
+                    <i class="fas fa-shoe-prints text-5xl bg-gradient-to-r from-yellow-400 to-pink-400 bg-clip-text text-transparent"></i>
+                </div>
+                <h2 class="text-4xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent genz-text">
+                    Complete Your Look
+                </h2>
+                <p class="text-xl text-white/85 mb-6">
+                    The perfect accessories elevate your style from ordinary to extraordinary
+                </p>
+                <div class="fashion-quote mb-8">
+                    <p class="text-lg italic text-white/80">
+                        "Accessories are the exclamation point of a woman's outfit."
+                    </p>
+                    <p class="text-sm text-white/65">— Michael Kors</p>
+                </div>
+            </div>
+            
+            <div id="accessoriesRecommendations" class="grid lg:grid-cols-2 gap-8">
+                <!-- Accessories recommendations will be inserted here -->
+            </div>
+            
+            <div class="text-center mt-10">
+                <button onclick="backToDashboard()" class="relative btn-primary px-10 py-5 rounded-full text-xl font-bold text-white border-2 border-white/30 hover:scale-105 transform transition-all duration-300 shadow-2xl hover:shadow-pink-500/50 overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+                    <span class="relative z-10">
+                        <i class="fas fa-check mr-3"></i>
+                        Complete Styling Journey
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
